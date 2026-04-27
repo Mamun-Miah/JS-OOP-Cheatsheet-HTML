@@ -1,0 +1,568 @@
+
+<style>
+  :root { --accent: #4f46e5; --accent2: #0ea5e9; --accent3: #10b981; --accent4: #f59e0b; --accent5: #ef4444; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-mono); }
+  .sheet { padding: 1.5rem 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  .card-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .tag { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .tag-blue { background:#E6F1FB; color:#0C447C; }
+  .tag-purple { background:#EEEDFE; color:#3C3489; }
+  .tag-teal { background:#E1F5EE; color:#085041; }
+  .tag-amber { background:#FAEEDA; color:#633806; }
+  .tag-red { background:#FCEBEB; color:#791F1F; }
+  .tag-green { background:#EAF3DE; color:#27500A; }
+  .tag-gray { background:#F1EFE8; color:#444441; }
+  .card-head h3 { font-size: 13px; font-weight: 500; color: var(--color-text-primary); font-family: var(--font-sans); }
+  .card-body { padding: 12px 14px; }
+  pre { font-size: 12px; line-height: 1.65; color: var(--color-text-primary); white-space: pre; overflow-x: auto; }
+  .kw { color: #4f46e5; font-weight: 500; }
+  .fn { color: #0ea5e9; }
+  .str { color: #10b981; }
+  .cm { color: var(--color-text-tertiary); font-style: italic; }
+  .nm { color: #f59e0b; }
+  .kl { color: #ef4444; }
+  .tip { font-size: 11.5px; color: var(--color-text-secondary); font-family: var(--font-sans); margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--color-border-tertiary); line-height: 1.5; }
+  .sep { height: 1px; background: var(--color-border-tertiary); margin: 14px 0 12px; }
+  h2.section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--color-text-tertiary); font-family: var(--font-sans); font-weight: 500; margin: 1.5rem 0 10px; }
+</style>
+<div class="sheet">
+  <h2 class="sr-only">JavaScript OOP Complete Cheatsheet</h2>
+
+  <h2 class="section-title">Core Concepts</h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-blue">Class</span><h3>Class Declaration &amp; Constructor</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Animal</span> {
+  <span class="cm">// Class field (public)</span>
+  <span class="nm">type</span> = <span class="str">'animal'</span>;
+
+  <span class="fn">constructor</span>(<span class="nm">name</span>, <span class="nm">sound</span>) {
+    <span class="kw">this</span>.<span class="nm">name</span>  = name;
+    <span class="kw">this</span>.<span class="nm">sound</span> = sound;
+  }
+
+  <span class="fn">speak</span>() {
+    <span class="kw">return</span> <span class="str">`${this.name} says ${this.sound}`</span>;
+  }
+}
+
+<span class="kw">const</span> <span class="nm">dog</span> = <span class="kw">new</span> <span class="fn">Animal</span>(<span class="str">'Rex'</span>, <span class="str">'Woof'</span>);
+dog.<span class="fn">speak</span>(); <span class="cm">// Rex says Woof</span></pre>
+        <p class="tip">Every class must have a <code>constructor</code> — if omitted, JS adds an empty one automatically.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-purple">Inheritance</span><h3>extends &amp; super</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Dog</span> <span class="kw">extends</span> <span class="fn">Animal</span> {
+  <span class="fn">constructor</span>(<span class="nm">name</span>) {
+    <span class="kw">super</span>(name, <span class="str">'Woof'</span>); <span class="cm">// must call first</span>
+    <span class="kw">this</span>.<span class="nm">tricks</span> = [];
+  }
+
+  <span class="fn">learn</span>(<span class="nm">trick</span>) {
+    <span class="kw">this</span>.<span class="nm">tricks</span>.<span class="fn">push</span>(trick);
+  }
+
+  <span class="cm">// Override parent method</span>
+  <span class="fn">speak</span>() {
+    <span class="kw">return super</span>.<span class="fn">speak</span>() + <span class="str">' 🐾'</span>;
+  }
+}
+<span class="kw">const</span> <span class="nm">d</span> = <span class="kw">new</span> <span class="fn">Dog</span>(<span class="str">'Buddy'</span>);
+d.<span class="fn">learn</span>(<span class="str">'sit'</span>); <span class="cm">// tricks: ['sit']</span></pre>
+        <p class="tip"><code>super()</code> must be called before using <code>this</code> in derived classes.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-teal">Encapsulation</span><h3>Private Fields &amp; Methods</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">BankAccount</span> {
+  <span class="kl">#balance</span> = <span class="nm">0</span>;     <span class="cm">// truly private</span>
+  <span class="kl">#owner</span>;
+
+  <span class="fn">constructor</span>(<span class="nm">owner</span>, <span class="nm">initial</span>) {
+    <span class="kw">this</span>.<span class="kl">#owner</span>   = owner;
+    <span class="kw">this</span>.<span class="kl">#balance</span> = initial;
+  }
+
+  <span class="kl">#validate</span>(<span class="nm">n</span>) { <span class="kw">return</span> n > <span class="nm">0</span>; }
+
+  <span class="fn">deposit</span>(<span class="nm">n</span>) {
+    <span class="kw">if</span> (<span class="kw">this</span>.<span class="kl">#validate</span>(n))
+      <span class="kw">this</span>.<span class="kl">#balance</span> += n;
+  }
+
+  <span class="kw">get</span> <span class="fn">balance</span>() { <span class="kw">return this</span>.<span class="kl">#balance</span>; }
+}
+<span class="cm">// account.#balance → SyntaxError ✗</span></pre>
+        <p class="tip"><code>#field</code> syntax (ES2022) is enforced by the JS engine — not just a convention.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-amber">Getters / Setters</span><h3>Computed Properties</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Circle</span> {
+  <span class="fn">constructor</span>(<span class="nm">radius</span>) {
+    <span class="kw">this</span>.<span class="nm">_r</span> = radius;
+  }
+
+  <span class="kw">get</span> <span class="fn">radius</span>()  { <span class="kw">return this</span>.<span class="nm">_r</span>; }
+  <span class="kw">set</span> <span class="fn">radius</span>(<span class="nm">v</span>) {
+    <span class="kw">if</span> (v < <span class="nm">0</span>) <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Negative!'</span>);
+    <span class="kw">this</span>.<span class="nm">_r</span> = v;
+  }
+
+  <span class="kw">get</span> <span class="fn">area</span>() {
+    <span class="kw">return</span> Math.<span class="fn">PI</span> * <span class="kw">this</span>.<span class="nm">_r</span> ** <span class="nm">2</span>;
+  }
+}
+
+<span class="kw">const</span> <span class="nm">c</span> = <span class="kw">new</span> <span class="fn">Circle</span>(<span class="nm">5</span>);
+c.<span class="nm">area</span>;       <span class="cm">// 78.53 (no call needed)</span>
+c.<span class="nm">radius</span> = <span class="nm">10</span>; <span class="cm">// setter validates</span></pre>
+        <p class="tip">Getters look like properties but run logic. Great for derived/computed values.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-blue">Static</span><h3>Static Methods &amp; Fields</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">MathUtils</span> {
+  <span class="kw">static</span> <span class="nm">PI</span> = <span class="nm">3.14159</span>;
+
+  <span class="kw">static</span> <span class="fn">add</span>(<span class="nm">a</span>, <span class="nm">b</span>) { <span class="kw">return</span> a + b; }
+  <span class="kw">static</span> <span class="fn">square</span>(<span class="nm">n</span>) { <span class="kw">return</span> n ** <span class="nm">2</span>; }
+
+  <span class="kw">static</span> <span class="fn">from</span>(<span class="nm">arr</span>) {   <span class="cm">// factory</span>
+    <span class="kw">return new this</span>();
+  }
+}
+
+MathUtils.<span class="fn">add</span>(<span class="nm">2</span>, <span class="nm">3</span>);  <span class="cm">// 5 — no new needed</span>
+MathUtils.<span class="nm">PI</span>;          <span class="cm">// 3.14159</span>
+<span class="cm">// new MathUtils().PI → undefined</span></pre>
+        <p class="tip">Static members belong to the <em>class</em>, not instances. Perfect for utilities and factories.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-red">Polymorphism</span><h3>Method Overriding</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Shape</span> {
+  <span class="fn">area</span>() { <span class="kw">return</span> <span class="nm">0</span>; }
+  <span class="fn">toString</span>() { <span class="kw">return</span> <span class="str">`Area: ${this.area()}`</span>; }
+}
+<span class="kw">class</span> <span class="fn">Rect</span> <span class="kw">extends</span> <span class="fn">Shape</span> {
+  <span class="fn">constructor</span>(<span class="nm">w</span>, <span class="nm">h</span>) { <span class="kw">super</span>(); <span class="kw">this</span>.<span class="nm">w</span>=w; <span class="kw">this</span>.<span class="nm">h</span>=h; }
+  <span class="fn">area</span>() { <span class="kw">return this</span>.<span class="nm">w</span> * <span class="kw">this</span>.<span class="nm">h</span>; }
+}
+<span class="kw">class</span> <span class="fn">Circ</span> <span class="kw">extends</span> <span class="fn">Shape</span> {
+  <span class="fn">constructor</span>(<span class="nm">r</span>) { <span class="kw">super</span>(); <span class="kw">this</span>.<span class="nm">r</span>=r; }
+  <span class="fn">area</span>() { <span class="kw">return</span> Math.<span class="fn">PI</span>*<span class="kw">this</span>.<span class="nm">r</span>**<span class="nm">2</span>; }
+}
+[<span class="kw">new</span> <span class="fn">Rect</span>(<span class="nm">4</span>,<span class="nm">5</span>), <span class="kw">new</span> <span class="fn">Circ</span>(<span class="nm">3</span>)]
+  .<span class="fn">forEach</span>(<span class="nm">s</span> => console.<span class="fn">log</span>(s.<span class="fn">toString</span>()));</pre>
+        <p class="tip">Same method name, different behavior per class — the essence of polymorphism.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Prototype System</h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-gray">Prototype</span><h3>Prototype Chain</h3></div>
+      <div class="card-body">
+<pre><span class="cm">// Every object has __proto__</span>
+<span class="kw">const</span> <span class="nm">obj</span> = { <span class="nm">x</span>: <span class="nm">1</span> };
+Object.<span class="fn">getPrototypeOf</span>(obj) <span class="cm">// Object.prototype</span>
+
+<span class="cm">// Manual prototype setup</span>
+<span class="kw">function</span> <span class="fn">Vehicle</span>(<span class="nm">make</span>) {
+  <span class="kw">this</span>.<span class="nm">make</span> = make;
+}
+Vehicle.<span class="nm">prototype</span>.<span class="fn">drive</span> = <span class="kw">function</span>() {
+  <span class="kw">return</span> <span class="str">`Driving ${this.make}`</span>;
+};
+
+<span class="kw">const</span> <span class="nm">car</span> = <span class="kw">new</span> <span class="fn">Vehicle</span>(<span class="str">'Toyota'</span>);
+car.<span class="fn">drive</span>(); <span class="cm">// Driving Toyota</span>
+
+<span class="cm">// Lookup: car → Vehicle.prototype → Object.prototype → null</span></pre>
+        <p class="tip"><code>class</code> syntax is syntactic sugar over prototype chains — JS is prototype-based at heart.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-blue">Object.create</span><h3>Prototypal Inheritance</h3></div>
+      <div class="card-body">
+<pre><span class="kw">const</span> <span class="nm">animal</span> = {
+  <span class="fn">breathe</span>() { <span class="kw">return</span> <span class="str">'breathing'</span>; }
+};
+
+<span class="kw">const</span> <span class="nm">dog</span> = Object.<span class="fn">create</span>(animal);
+dog.<span class="nm">name</span>  = <span class="str">'Rex'</span>;
+dog.<span class="fn">bark</span>  = () => <span class="str">'Woof!'</span>;
+
+dog.<span class="fn">breathe</span>(); <span class="cm">// inherited ✓</span>
+dog.<span class="fn">bark</span>();    <span class="cm">// own method ✓</span>
+
+<span class="cm">// Check prototype</span>
+Object.<span class="fn">getPrototypeOf</span>(dog) === animal; <span class="cm">// true</span>
+dog.<span class="fn">hasOwnProperty</span>(<span class="str">'name'</span>);          <span class="cm">// true</span>
+dog.<span class="fn">hasOwnProperty</span>(<span class="str">'breathe'</span>);       <span class="cm">// false</span></pre>
+        <p class="tip"><code>Object.create(proto)</code> sets the prototype directly without a constructor.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-green">instanceof</span><h3>Type Checking</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">A</span> {}
+<span class="kw">class</span> <span class="fn">B</span> <span class="kw">extends</span> <span class="fn">A</span> {}
+<span class="kw">class</span> <span class="fn">C</span> <span class="kw">extends</span> <span class="fn">B</span> {}
+
+<span class="kw">const</span> <span class="nm">c</span> = <span class="kw">new</span> <span class="fn">C</span>();
+c <span class="kw">instanceof</span> C; <span class="cm">// true</span>
+c <span class="kw">instanceof</span> B; <span class="cm">// true  (chain!)</span>
+c <span class="kw">instanceof</span> A; <span class="cm">// true  (chain!)</span>
+
+<span class="cm">// Alternative</span>
+c.<span class="nm">constructor</span> === C;   <span class="cm">// true</span>
+c.<span class="nm">constructor</span>.<span class="nm">name</span>;   <span class="cm">// 'C'</span>
+
+<span class="cm">// Object type checks</span>
+<span class="kw">typeof</span> c;              <span class="cm">// 'object'</span>
+Array.<span class="fn">isArray</span>([]);     <span class="cm">// true</span></pre>
+        <p class="tip"><code>instanceof</code> walks the entire prototype chain, not just the immediate parent.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Advanced Patterns</h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-purple">Mixin</span><h3>Mixins (Multiple Behaviors)</h3></div>
+      <div class="card-body">
+<pre><span class="kw">const</span> <span class="nm">Serializable</span> = (<span class="nm">Base</span>) => <span class="kw">class extends</span> <span class="fn">Base</span> {
+  <span class="fn">serialize</span>()   { <span class="kw">return</span> JSON.<span class="fn">stringify</span>(<span class="kw">this</span>); }
+  <span class="fn">deserialize</span>(<span class="nm">s</span>) { <span class="kw">return</span> JSON.<span class="fn">parse</span>(s); }
+};
+
+<span class="kw">const</span> <span class="nm">Timestamped</span> = (<span class="nm">Base</span>) => <span class="kw">class extends</span> <span class="fn">Base</span> {
+  <span class="fn">constructor</span>(...<span class="nm">args</span>) {
+    <span class="kw">super</span>(...args);
+    <span class="kw">this</span>.<span class="nm">createdAt</span> = <span class="kw">new</span> <span class="fn">Date</span>();
+  }
+};
+
+<span class="kw">class</span> <span class="fn">User</span> <span class="kw">extends</span> <span class="fn">Timestamped</span>(<span class="fn">Serializable</span>(<span class="fn">Animal</span>)) {
+  <span class="fn">constructor</span>(<span class="nm">n</span>) { <span class="kw">super</span>(n, <span class="str">'-'</span>); }
+}
+<span class="kw">new</span> <span class="fn">User</span>(<span class="str">'Ali'</span>).<span class="fn">serialize</span>(); <span class="cm">// works!</span></pre>
+        <p class="tip">Mixins compose behaviors without deep inheritance — JS's answer to multiple inheritance.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-teal">Factory</span><h3>Factory Pattern</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Logger</span> {
+  <span class="kl">#level</span>;
+  <span class="fn">constructor</span>(<span class="nm">level</span>) { <span class="kw">this</span>.<span class="kl">#level</span> = level; }
+  <span class="fn">log</span>(<span class="nm">msg</span>) { console.<span class="fn">log</span>(<span class="str">`[${this.#level}] ${msg}`</span>); }
+
+  <span class="kw">static</span> <span class="fn">createInfo</span>()  { <span class="kw">return new</span> <span class="fn">Logger</span>(<span class="str">'INFO'</span>); }
+  <span class="kw">static</span> <span class="fn">createWarn</span>()  { <span class="kw">return new</span> <span class="fn">Logger</span>(<span class="str">'WARN'</span>); }
+  <span class="kw">static</span> <span class="fn">createError</span>() { <span class="kw">return new</span> <span class="fn">Logger</span>(<span class="str">'ERROR'</span>); }
+}
+
+<span class="kw">const</span> <span class="nm">info</span>  = Logger.<span class="fn">createInfo</span>();
+<span class="kw">const</span> <span class="nm">error</span> = Logger.<span class="fn">createError</span>();
+info.<span class="fn">log</span>(<span class="str">'Server started'</span>);
+error.<span class="fn">log</span>(<span class="str">'Crash!'</span>);</pre>
+        <p class="tip">Static factory methods give semantic names to constructors and hide complexity.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-amber">Singleton</span><h3>Singleton Pattern</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Config</span> {
+  <span class="kw">static</span> <span class="kl">#instance</span> = <span class="kw">null</span>;
+  <span class="kl">#data</span> = {};
+
+  <span class="fn">constructor</span>() {
+    <span class="kw">if</span> (<span class="fn">Config</span>.<span class="kl">#instance</span>)
+      <span class="kw">return</span> <span class="fn">Config</span>.<span class="kl">#instance</span>;
+    <span class="fn">Config</span>.<span class="kl">#instance</span> = <span class="kw">this</span>;
+  }
+
+  <span class="fn">set</span>(<span class="nm">k</span>, <span class="nm">v</span>) { <span class="kw">this</span>.<span class="kl">#data</span>[k] = v; }
+  <span class="fn">get</span>(<span class="nm">k</span>)    { <span class="kw">return this</span>.<span class="kl">#data</span>[k]; }
+}
+
+<span class="kw">const</span> <span class="nm">a</span> = <span class="kw">new</span> <span class="fn">Config</span>();
+<span class="kw">const</span> <span class="nm">b</span> = <span class="kw">new</span> <span class="fn">Config</span>();
+a === b; <span class="cm">// true — same instance</span></pre>
+        <p class="tip">Singleton ensures only one instance exists — ideal for config, cache, or event buses.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-red">Abstract</span><h3>Abstract-like Classes</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">AbstractShape</span> {
+  <span class="fn">constructor</span>() {
+    <span class="kw">if</span> (<span class="kw">new</span>.<span class="nm">target</span> === <span class="fn">AbstractShape</span>)
+      <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Cannot instantiate!'</span>);
+  }
+
+  <span class="fn">area</span>() {   <span class="cm">// abstract method</span>
+    <span class="kw">throw</span> <span class="fn">Error</span>(<span class="str">'Must implement area()'</span>);
+  }
+
+  <span class="fn">describe</span>() { <span class="cm">// concrete method</span>
+    <span class="kw">return</span> <span class="str">`I am a shape with area ${this.area()}`</span>;
+  }
+}
+
+<span class="kw">class</span> <span class="fn">Square</span> <span class="kw">extends</span> <span class="fn">AbstractShape</span> {
+  <span class="fn">constructor</span>(<span class="nm">s</span>) { <span class="kw">super</span>(); <span class="kw">this</span>.<span class="nm">s</span> = s; }
+  <span class="fn">area</span>() { <span class="kw">return this</span>.<span class="nm">s</span>**<span class="nm">2</span>; }
+}</pre>
+        <p class="tip"><code>new.target</code> refers to the constructor being called — use it to enforce abstract classes.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-green">Iterator</span><h3>Custom Iterables</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Range</span> {
+  <span class="fn">constructor</span>(<span class="nm">start</span>, <span class="nm">end</span>) {
+    <span class="kw">this</span>.<span class="nm">start</span> = start;
+    <span class="kw">this</span>.<span class="nm">end</span>   = end;
+  }
+
+  [Symbol.<span class="nm">iterator</span>]() {
+    <span class="kw">let</span> <span class="nm">cur</span> = <span class="kw">this</span>.<span class="nm">start</span>;
+    <span class="kw">const</span> <span class="nm">end</span> = <span class="kw">this</span>.<span class="nm">end</span>;
+    <span class="kw">return</span> {
+      <span class="fn">next</span>() {
+        <span class="kw">return</span> cur <= end
+          ? { <span class="nm">value</span>: cur++, <span class="nm">done</span>: <span class="kw">false</span> }
+          : { <span class="nm">done</span>: <span class="kw">true</span> };
+      }
+    };
+  }
+}
+
+<span class="kw">for</span> (<span class="kw">const</span> <span class="nm">n</span> <span class="kw">of</span> <span class="kw">new</span> <span class="fn">Range</span>(<span class="nm">1</span>, <span class="nm">3</span>)) console.<span class="fn">log</span>(n);
+[...<span class="kw">new</span> <span class="fn">Range</span>(<span class="nm">1</span>,<span class="nm">5</span>)]; <span class="cm">// [1,2,3,4,5]</span></pre>
+        <p class="tip">Implement <code>[Symbol.iterator]</code> to make any object work with <code>for...of</code> and spread.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-gray">Symbol</span><h3>Well-known Symbols</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">MyArr</span> {
+  <span class="fn">constructor</span>(...<span class="nm">items</span>) { <span class="kw">this</span>.<span class="nm">items</span> = items; }
+
+  <span class="cm">// Custom toString tag</span>
+  <span class="kw">get</span> [Symbol.<span class="nm">toStringTag</span>]() { <span class="kw">return</span> <span class="str">'MyArr'</span>; }
+
+  <span class="cm">// Custom toPrimitive</span>
+  [Symbol.<span class="nm">toPrimitive</span>](<span class="nm">hint</span>) {
+    <span class="kw">if</span> (hint === <span class="str">'number'</span>) <span class="kw">return this</span>.<span class="nm">items</span>.<span class="nm">length</span>;
+    <span class="kw">return this</span>.<span class="nm">items</span>.<span class="fn">join</span>(<span class="str">','</span>);
+  }
+
+  <span class="kw">static</span> [Symbol.<span class="nm">hasInstance</span>](<span class="nm">obj</span>) {
+    <span class="kw">return</span> Array.<span class="fn">isArray</span>(obj.<span class="nm">items</span>);
+  }
+}
+<span class="kw">const</span> <span class="nm">ma</span> = <span class="kw">new</span> <span class="fn">MyArr</span>(<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>);
++ma;    <span class="cm">// 3 (length)</span>
+<span class="str">`${ma}`</span> <span class="cm">// '1,2,3'</span></pre>
+        <p class="tip">Symbols let you hook into core JS behavior: iteration, type coercion, instanceof, and more.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Object Utilities</h2>
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-blue">Object</span><h3>Object Static Methods</h3></div>
+      <div class="card-body">
+<pre><span class="kw">const</span> <span class="nm">src</span> = { <span class="nm">a</span>:<span class="nm">1</span>, <span class="nm">b</span>:<span class="nm">2</span> };
+
+<span class="cm">// Merge / shallow clone</span>
+Object.<span class="fn">assign</span>({}, src, { <span class="nm">c</span>:<span class="nm">3</span> });
+
+<span class="cm">// Enumerate</span>
+Object.<span class="fn">keys</span>(src);    <span class="cm">// ['a','b']</span>
+Object.<span class="fn">values</span>(src);  <span class="cm">// [1,2]</span>
+Object.<span class="fn">entries</span>(src); <span class="cm">// [['a',1],['b',2]]</span>
+
+<span class="cm">// Freeze — makes object immutable</span>
+<span class="kw">const</span> <span class="nm">frozen</span> = Object.<span class="fn">freeze</span>({ <span class="nm">x</span>:<span class="nm">1</span> });
+frozen.<span class="nm">x</span> = <span class="nm">99</span>; <span class="cm">// silently fails</span>
+
+<span class="cm">// defineProperty</span>
+Object.<span class="fn">defineProperty</span>(obj, <span class="str">'id'</span>, {
+  <span class="nm">value</span>:<span class="nm">42</span>, <span class="nm">writable</span>:<span class="kw">false</span>, <span class="nm">enumerable</span>:<span class="kw">true</span>
+});</pre>
+        <p class="tip"><code>Object.freeze()</code> is shallow — nested objects can still be mutated.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-teal">Destructuring</span><h3>Class with Destructuring</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Config</span> {
+  <span class="fn">constructor</span>({
+    <span class="nm">host</span> = <span class="str">'localhost'</span>,
+    <span class="nm">port</span> = <span class="nm">3000</span>,
+    <span class="nm">debug</span> = <span class="kw">false</span>
+  } = {}) {
+    Object.<span class="fn">assign</span>(<span class="kw">this</span>, { host, port, debug });
+  }
+
+  <span class="fn">toJSON</span>() {
+    <span class="kw">const</span> { host, port, debug } = <span class="kw">this</span>;
+    <span class="kw">return</span> { host, port, debug };
+  }
+}
+
+<span class="kw">new</span> <span class="fn">Config</span>({ <span class="nm">port</span>:<span class="nm">8080</span> });
+<span class="cm">// { host:'localhost', port:8080, debug:false }</span></pre>
+        <p class="tip">Object destructuring in constructors with defaults is clean and self-documenting.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-purple">Proxy</span><h3>Proxy &amp; Reflect</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Validator</span> {
+  <span class="kw">static</span> <span class="fn">create</span>(<span class="nm">obj</span>, <span class="nm">schema</span>) {
+    <span class="kw">return new</span> <span class="fn">Proxy</span>(obj, {
+      <span class="fn">set</span>(<span class="nm">target</span>, <span class="nm">key</span>, <span class="nm">val</span>) {
+        <span class="kw">if</span> (schema[key] && <span class="kw">typeof</span> val !== schema[key])
+          <span class="kw">throw</span> <span class="fn">TypeError</span>(<span class="str">`${key} must be ${schema[key]}`</span>);
+        <span class="kw">return</span> Reflect.<span class="fn">set</span>(target, key, val);
+      },
+      <span class="fn">get</span>(<span class="nm">target</span>, <span class="nm">key</span>) {
+        <span class="kw">return</span> Reflect.<span class="fn">get</span>(target, key);
+      }
+    });
+  }
+}
+
+<span class="kw">const</span> <span class="nm">user</span> = Validator.<span class="fn">create</span>({}, { <span class="nm">age</span>:<span class="str">'number'</span> });
+user.<span class="nm">age</span> = <span class="str">'hi'</span>; <span class="cm">// TypeError ✗</span>
+user.<span class="nm">age</span> = <span class="nm">25</span>;   <span class="cm">// ✓</span></pre>
+        <p class="tip">Proxy intercepts any object operation — gets, sets, deletes, property checks, and more.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2 class="section-title">Quick Reference</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-head"><span class="tag tag-gray">Cheatsheet</span><h3>OOP Pillars at a Glance</h3></div>
+      <div class="card-body">
+<pre><span class="cm">// 1. ENCAPSULATION — hide internals</span>
+<span class="kl">#privateField</span>;  <span class="kl">#privateMethod</span>(){}
+
+<span class="cm">// 2. INHERITANCE — extend behavior</span>
+<span class="kw">class</span> <span class="fn">B</span> <span class="kw">extends</span> <span class="fn">A</span> {}; <span class="kw">super</span>();
+
+<span class="cm">// 3. POLYMORPHISM — same name, diff logic</span>
+<span class="fn">method</span>() { <span class="cm">/* override in child */</span> }
+
+<span class="cm">// 4. ABSTRACTION — hide complexity</span>
+<span class="kw">if</span>(<span class="kw">new</span>.<span class="nm">target</span>===<span class="fn">Base</span>) <span class="kw">throw</span> <span class="fn">Error</span>();
+
+<span class="cm">// instanceof checks</span>
+obj <span class="kw">instanceof</span> ClassName
+
+<span class="cm">// Class field types</span>
+<span class="nm">publicField</span> = val;    <span class="cm">// public</span>
+<span class="kl">#privateField</span> = val; <span class="cm">// private</span>
+<span class="kw">static</span> <span class="nm">classField</span>;   <span class="cm">// static</span>
+<span class="kw">static</span> <span class="kl">#priv</span>;        <span class="cm">// static private</span></pre>
+        <p class="tip">JS supports all four OOP pillars. Private fields are native since ES2022.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-amber">this</span><h3>'this' Context Rules</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Timer</span> {
+  <span class="nm">count</span> = <span class="nm">0</span>;
+
+  <span class="cm">// ✗ loses 'this' in callback</span>
+  <span class="fn">startBroken</span>() {
+    setInterval(<span class="kw">function</span>() { <span class="kw">this</span>.<span class="nm">count</span>++; }, <span class="nm">1000</span>);
+  }
+
+  <span class="cm">// ✓ arrow keeps 'this'</span>
+  <span class="fn">start</span>() {
+    setInterval(() => { <span class="kw">this</span>.<span class="nm">count</span>++; }, <span class="nm">1000</span>);
+  }
+
+  <span class="cm">// ✓ bind explicitly</span>
+  <span class="fn">startBound</span>() {
+    <span class="kw">const</span> <span class="nm">fn</span> = <span class="kw">function</span>() { <span class="kw">this</span>.<span class="nm">count</span>++; };
+    setInterval(fn.<span class="fn">bind</span>(<span class="kw">this</span>), <span class="nm">1000</span>);
+  }
+}
+<span class="cm">// call / apply: fn.call(ctx, arg1, arg2)</span></pre>
+        <p class="tip">Arrow functions capture <code>this</code> from their definition scope — prefer them in class callbacks.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="tag tag-red">Async</span><h3>Async Methods in Classes</h3></div>
+      <div class="card-body">
+<pre><span class="kw">class</span> <span class="fn">Api</span> {
+  <span class="kl">#base</span>;
+  <span class="fn">constructor</span>(<span class="nm">url</span>) { <span class="kw">this</span>.<span class="kl">#base</span> = url; }
+
+  <span class="kw">async</span> <span class="fn">get</span>(<span class="nm">path</span>) {
+    <span class="kw">const</span> <span class="nm">res</span> = <span class="kw">await</span> <span class="fn">fetch</span>(<span class="kw">this</span>.<span class="kl">#base</span> + path);
+    <span class="kw">if</span> (!res.<span class="nm">ok</span>) <span class="kw">throw</span> <span class="fn">Error</span>(res.<span class="nm">statusText</span>);
+    <span class="kw">return</span> res.<span class="fn">json</span>();
+  }
+
+  <span class="kw">static async</span> <span class="fn">init</span>(<span class="nm">url</span>) { <span class="cm">// async factory</span>
+    <span class="kw">const</span> <span class="nm">api</span> = <span class="kw">new</span> <span class="fn">Api</span>(url);
+    <span class="kw">await</span> api.<span class="fn">get</span>(<span class="str">'/ping'</span>); <span class="cm">// warm up</span>
+    <span class="kw">return</span> api;
+  }
+}
+
+<span class="kw">const</span> <span class="nm">api</span> = <span class="kw">await</span> Api.<span class="fn">init</span>(<span class="str">'https://api.x.com'</span>);
+<span class="kw">const</span> <span class="nm">data</span> = <span class="kw">await</span> api.<span class="fn">get</span>(<span class="str">'/users'</span>);</pre>
+        <p class="tip">Use a static <code>async</code> factory when construction needs async work — constructors can't be async.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
